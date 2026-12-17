@@ -1,0 +1,59 @@
+
+▶ Set system clock to 5:30 PM IST (so the 4h reminder lands at 9:30 PM = quiet hours)
+17 Dec 5:30 PM IST
+
+▶ Razorpay webhook (+ duplicate/retry/order.paid deliveries)
+payment.captured: started
+order.paid: duplicate_ignored
+payment.captured: duplicate_ignored
+stage: AWAITING_PARENT_FORM
+
+▶ Outbox: parent link (WhatsApp+email) and CRO notification
+whatsapp -> +919800000001: New student Aarav Mehta (payment) entered onboarding. Parent: Neha Mehta +919827…
+email -> neha@example.com: Hi Neha Mehta, welcome to Alcovia! Please complete Aarav Mehta's onboarding form…
+whatsapp -> +919827853548: Hi Neha Mehta, welcome to Alcovia! Please complete Aarav Mehta's onboarding form…
+
+▶ +4h => reminder is DUE at 9:30 PM but must be held until 8:00 AM
+reminder #4: status=queued, scheduled for 18/12/2026, 8:00:00 am IST
+
+▶ Jump to next event (8:00 AM) => reminder goes out
+status: sent
+
+▶ Parent opens the link and submits the form (+ student phone)
+{ ok: true }
+second submit: { ok: false, error: 'invalid_or_expired' }
+stage: AWAITING_APP_INSTALL
+APK links sent to: whatsapp:+919776392194, email:neha@example.com, whatsapp:+919827853548
+
+▶ Student opens the app (OTP request = installed) and logs in
+stage after app open: AWAITING_FIRST_LOGIN
+stage after login: ONBOARDING_QUESTIONS
+
+▶ Adaptive questions: student says NOT preparing for an exam
+  asked: "Which grade are you in?"  -> "10"
+  asked: "Are you preparing for a competitive exam (JEE, NEET, Olympiads...)?"  -> "no"
+  asked: "What excites you most? (pick any)"  -> ["business","design"]
+  asked: "Do you already have a business idea?"  -> "yes"
+  asked: "Describe your idea in one sentence."  -> "Eco-friendly notebooks"
+  asked: "How many hours do you study on a normal school day?"  -> "lt1"
+  asked: "What do you want most from your mentor?"  -> "accountability"
+content shown: Welcome to Alcovia | Build skills beyond the syllabus | Launch your first business | Small-habits start
+exam content shown? false
+stage: ACTIVE
+
+▶ Stage 6: schedule a mentor session, skip it, jump ahead
+session_missed_cro/cro: sent
+session_missed_parent/parent: sent
+session_missed_student/student: sent
+
+▶ Needs attention list
+all clear
+
+▶ Funnel
+Triggered (paid/trial): 1
+Parent form completed: 1
+App installed (first open): 1
+First login: 1
+Onboarding complete: 1
+
+✔ demo complete (clock reset to real time)

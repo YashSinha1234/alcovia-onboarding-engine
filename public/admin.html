@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alcovia · Onboarding Engine · Admin</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16181d;--mut:#6b7280;--line:#e5e7eb;--pri:#4f46e5;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#111827;color:#fff;padding:10px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:15px;margin:0;font-weight:700}.clock{background:#1f2937;border-radius:8px;padding:6px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clock b{color:#a5b4fc}.clock small{color:#9ca3af}
+nav{display:flex;gap:4px;padding:10px 18px 0;flex-wrap:wrap}nav button{border:0;background:transparent;padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;font-size:14px;color:var(--mut)}
+nav button.on{background:var(--card);color:var(--ink);font-weight:600}nav .badge{background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+main{padding:0 18px 40px}.card{background:var(--card);border-radius:0 10px 10px 10px;padding:16px;box-shadow:0 1px 3px #0001;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+tr.click{cursor:pointer}tr.click:hover{background:#f9fafb}
+button.b{background:var(--pri);color:#fff;border:0;border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px}button.b.g{background:#e5e7eb;color:var(--ink)}button.b.r{background:var(--bad)}button.b.s{padding:3px 8px;font-size:12px}
+input,select,textarea{border:1px solid #cbd5e1;border-radius:7px;padding:6px 8px;font:inherit;max-width:100%}textarea{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{background:#eef2ff;border-radius:10px;padding:8px 12px;cursor:pointer;border:2px solid transparent}.chip.on{border-color:var(--pri)}.chip b{display:block;font-size:20px}
+.pill{display:inline-block;border-radius:9px;padding:1px 8px;font-size:12px;background:#e5e7eb}.pill.ok{background:#dcfce7;color:var(--ok)}.pill.warn{background:#fef3c7;color:var(--warn)}.pill.bad{background:#fee2e2;color:var(--bad)}.pill.info{background:#dbeafe;color:#1d4ed8}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.mut{color:var(--mut)}
+.msg{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}.msg .h{font-size:12px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:0;border-radius:12px;max-width:980px;width:96vw;padding:0;box-shadow:0 10px 40px #0005}dialog::backdrop{background:#0006}.dlg{padding:18px;max-height:88vh;overflow:auto}
+.bar{height:22px;background:var(--pri);border-radius:5px;color:#fff;padding:0 8px;font-size:12px;line-height:22px;min-width:24px}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px}.err{color:var(--bad)}.toast{position:fixed;bottom:16px;right:16px;background:#111827;color:#fff;padding:10px 14px;border-radius:9px;display:none;z-index:20;max-width:420px}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi b{font-size:22px;display:block}.kpi span{color:var(--mut);font-size:12px}.kpi.bad b{color:var(--bad)}.kpi.ok b{color:var(--ok)}
+.dash{display:grid;grid-template-columns:340px 1fr;gap:14px}@media(max-width:1000px){.dash{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:8px;overflow:auto}.col{background:#f1f5f9;border-radius:10px;padding:8px;min-height:120px}.col h4{margin:0 0 8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between}
+.scard{background:#fff;border-radius:8px;padding:8px;margin-bottom:6px;box-shadow:0 1px 2px #0002;cursor:pointer;border-left:4px solid var(--pri);animation:pop .35s}.scard.bad{border-left-color:var(--bad)}.scard.warn{border-left-color:#f59e0b}.scard small{color:var(--mut);display:block}
+@keyframes pop{from{transform:scale(.92);opacity:.3}to{transform:none;opacity:1}}
+.feed div{padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}.feed small{color:var(--mut)}
+.step{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;background:#fff}.step.done{background:#f0fdf4;border-color:#bbf7d0}.step b{font-size:13px}.step p{margin:3px 0 6px;color:var(--mut);font-size:12px}.step .out{color:#0f5132;font-size:12px;margin-top:4px;white-space:pre-wrap}
+.stepper{display:flex;gap:0;margin:8px 0 12px}.stepper div{flex:1;text-align:center;font-size:11px;color:var(--mut);position:relative;padding-top:22px}.stepper div:before{content:'';position:absolute;top:6px;left:0;right:0;height:3px;background:#e5e7eb}.stepper div:after{content:'';position:absolute;top:0;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#e5e7eb}.stepper div.on:before{background:var(--ok)}.stepper div.on:after{background:var(--ok)}.stepper div.on{color:var(--ink);font-weight:600}
+.fbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}.fbar i{display:block;height:16px;background:linear-gradient(90deg,#6366f1,#818cf8);border-radius:4px;transition:width .5s}
+</style></head><body>
+<header>
+  <h1>Alcovia · Onboarding Engine</h1>
+  <div class="clock">
+    <span>System time: <b id="clk">…</b></span>
+    <button class="b s g" onclick="clock({advanceMinutes:60})">+1h</button>
+    <button class="b s g" onclick="clock({advanceMinutes:240})">+4h</button>
+    <button class="b s g" onclick="clock({advanceMinutes:720})">+12h</button>
+    <button class="b s" onclick="clock({nextEvent:true})" title="Jump to the earliest thing the system is waiting for">⏭ next event</button>
+    <small id="nxt"></small>
+    <input type="date" id="sd" style="width:140px"><input type="number" id="sh" min="0" max="23" value="17" style="width:56px" title="hour IST"><input type="number" id="sm" min="0" max="59" value="30" style="width:56px" title="minute IST">
+    <button class="b s g" onclick="setIst()">Set (IST)</button><button class="b s g" onclick="clock({reset:true})">Real time</button>
+  </div>
+</header>
+<nav id="nav"></nav>
+<main><div class="card" id="view">Loading…</div></main>
+<dialog id="dlg"><div class="dlg" id="dlgbody"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ts=>ts?new Date(ts).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'numeric',minute:'2-digit',hour12:true})+' IST':'–';
+const dur=ms=>{const m=Math.max(0,Math.round(ms/60000));if(m<60)return m+'m';const h=Math.floor(m/60);return h<48?h+'h '+m%60+'m':Math.floor(h/24)+'d '+h%24+'h'};
+async function api(path,method='GET',body){const r=await fetch('/api/admin'+path,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({ok:false,error:'bad response'}));if(!j.ok&&!j.validation)throw new Error(j.error||r.status);return j}
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.style.background=bad?'#991b1b':'#111827';t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3800)}
+const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){toast(e.message,true)}};
+const STAGE_LABEL={AWAITING_PARENT_FORM:'Awaiting parent form',AWAITING_APP_INSTALL:'Awaiting app install',AWAITING_FIRST_LOGIN:'Awaiting first login',ONBOARDING_QUESTIONS:'In-app questions',ACTIVE:'Active'};
+const stagePill=s=>`<span class="pill ${s==='ACTIVE'?'ok':'info'}">${STAGE_LABEL[s]||s}</span>`;
+const statusPill=s=>`<span class="pill ${{delivered:'ok',sent:'info',queued:'warn',sending:'warn',dead:'bad',cancelled:''}[s]||''}">${s}</span>`;
+
+let tab='dashboard',filter=null,timer;
+const TABS=[['dashboard','Dashboard'],['pipeline','Pipeline'],['attention','Needs attention'],['notifications','Notification history'],['outbox','Outbox (mock gateway)'],['config','Config'],['templates','Templates'],['tree','Onboarding questions'],['metrics','Metrics']];
+function drawNav(n){ $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${l}${k==='attention'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('') }
+window.go=k=>{tab=k;render()};
+async function refreshClock(){const c=await api('/clock');$('#clk').textContent=c.nowText;$('#nxt').textContent=c.nextEventAt?'next: '+c.nextEventText:'nothing pending';if(!$('#sd').value)$('#sd').value=new Date(c.now+19800000).toISOString().slice(0,10)}
+window.clock=guard(async b=>{const r=await api('/clock','POST',b);await refreshClock();render(true)});
+window.setIst=guard(async()=>clock({setIst:{day:$('#sd').value,hour:+$('#sh').value,min:+$('#sm').value}}));
+
+async function render(quiet){
+  clearTimeout(timer);
+  try{
+    const att=(await api('/attention')).items.filter(i=>i.severity!=='low').length; drawNav(att);
+    await refreshClock();
+    const html=await VIEWS[tab]();
+    if(html!==undefined&&!(quiet&&document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))$('#view').innerHTML=html;
+  }catch(e){$('#view').innerHTML=`<p class=err>${esc(e.message)}</p>`}
+  if(['dashboard','pipeline','attention','notifications','outbox','metrics'].includes(tab))timer=setTimeout(()=>render(true),4000);
+}
+const VIEWS={};
+
+
+const DEMO={sid:null,done:{},out:{}};
+const DSTEPS=[
+ {k:'reset',t:'0. Clean slate',d:'Delete all demo students, reset the clock to real time.',run:async()=>{await api('/reset','POST');DEMO.sid=null;DEMO.done={};DEMO.out={};return 'Database cleared.'}},
+ {k:'clock',t:'1. Set time to 5:30 PM IST',d:'A payment at 5:30 PM means the first 4-hour reminder is due at 9:30 PM: inside quiet hours.',run:async()=>{const d=new Date(Date.now()+19800000).toISOString().slice(0,10);const r=await api('/clock','POST',{setIst:{day:d,hour:17,min:30}});return 'System time is now '+r.nowText}},
+ {k:'pay',t:'2. Payment webhook + duplicates',d:'Signed Razorpay-style webhook, plus order.paid and a retry of the same payment. Only ONE student must be created.',run:async()=>{const ph='98'+String(Math.floor(Math.random()*1e8)).padStart(8,'0');const n=Math.floor(Math.random()*900+100);const r=await api('/simulate/payment','POST',{name:'Demo Student '+n,parentName:'Demo Parent',parentPhone:ph,parentEmail:'parent'+n+'@example.com',duplicate:true});DEMO.sid=r.results[0].studentId;return r.results.map(x=>x.event+' → '+x.status).join('\n')+'\nParent link sent by WhatsApp + email, CRO notified.'}},
+ {k:'ff4',t:'3. Fast-forward 4 hours',d:'Reminder #1 is due at 9:30 PM. It must be HELD until 8:00 AM: see "Upcoming sends".',run:async()=>{const r=await api('/clock','POST',{advanceMinutes:240});return 'System time: '+r.nowText+'\nReminder queued but held (quiet hours).'}},
+ {k:'next',t:'4. Jump to next event (8:00 AM)',d:'The held reminder is released at 8:00 AM, to parent and CRO.',run:async()=>{const r=await api('/clock','POST',{nextEvent:true});return 'System time: '+r.nowText+'\nReminder sent.'}},
+ {k:'form',t:'5. Parent submits the form',d:'Opens the emailed link as the parent and submits. App link goes to parent AND student; stage moves on.',run:async()=>{const r=await api('/demo/parent-submit','POST',{studentId:DEMO.sid});if(!r.ok)throw new Error(r.error);return 'Form submitted. Student number given: '+(r.studentPhone||'-')+'\nApp download link sent to parent + student.'}},
+ {k:'login',t:'6. Student installs app & logs in',d:'First OTP request = "installed", OTP verified = "first login".',run:async()=>{const r=await api('/demo/student-login','POST',{studentId:DEMO.sid});if(!r.ok)throw new Error(r.error);return 'App opened and logged in with '+r.phone}},
+ {k:'ans',t:'7. Adaptive questions (not exam prep)',d:'Student answers "No" to exam prep. No exam question or exam content may ever appear.',run:async()=>{const r=await api('/demo/student-answers','POST',{studentId:DEMO.sid,examPrep:'no'});return r.picked.map(x=>'• '+x.q+' → '+JSON.stringify(x.a)).join('\n')+'\nContent shown: '+r.contentShown.join(', ')+'\nBlocked tags: '+r.blockedTags.join(', ')}},
+ {k:'sess',t:'8. Mentor session missed (Stage 6)',d:'Schedules a session in 20 min, jumps 1 hour ahead: student, parent and CRO are notified.',run:async()=>{await api('/sessions','POST',{studentId:DEMO.sid,title:'Mentor 1:1',inMinutes:20});const r=await api('/clock','POST',{advanceMinutes:60});return 'System time: '+r.nowText+'\nMissed-session messages sent to student, parent, CRO.'}},
+ {k:'down',t:'9. Take WhatsApp down + new trial',d:'Gateway outage: watch retries, then automatic fallback to SMS (see the student drawer → attempts).',run:async()=>{await api('/mock','POST',{outages:['whatsapp']});const ph='98'+String(Math.floor(Math.random()*1e8)).padStart(8,'0');const n=Math.floor(Math.random()*900+100);const r=await api('/trials','POST',{name:'Fallback Kid '+n,parentName:'Parent',parentPhone:ph,parentEmail:'fb'+n+'@example.com'});for(let i=0;i<4;i++){await api('/clock','POST',{advanceMinutes:6})}return 'WhatsApp is DOWN. Trial '+r.status+'. Open the student → "Attempts": 3 failed WhatsApp tries, then SMS accepted.'}},
+ {k:'up',t:'10. Restore WhatsApp',d:'Turn the simulated outage off again.',run:async()=>{await api('/mock','POST',{outages:[]});return 'WhatsApp gateway restored.'}},
+];
+async function runStep(i){const st=DSTEPS[i];try{DEMO.out[st.k]=await st.run();DEMO.done[st.k]=true}catch(e){DEMO.out[st.k]='⚠ '+e.message}render(true)}
+window.runStep=guard(runStep);
+window.runAllDemo=guard(async()=>{for(let i=0;i<=8;i++){await runStep(i);await new Promise(r=>setTimeout(r,1800))}});
+VIEWS.dashboard=async()=>{
+  const d=await api('/dashboard');const m=await api('/metrics');const k=d.kpis;const top=m.funnel[0].n||1;
+  const LBL={AWAITING_PARENT_FORM:'Parent form',AWAITING_APP_INSTALL:'App install',AWAITING_FIRST_LOGIN:'First login',ONBOARDING_QUESTIONS:'Questions',ACTIVE:'Active ✔'};
+  return `<div class="dash"><div>
+   <div class="msg" style="background:#eef2ff"><b>🎬 Guided demo</b><p class="mut" style="margin:4px 0">Click steps in order (or run all). Each step calls the same code as production endpoints.</p>
+   <button class="b" onclick="runAllDemo()">▶ Run steps 1–8 automatically</button></div>
+   ${DSTEPS.map((s,i)=>`<div class="step ${DEMO.done[s.k]?'done':''}"><b>${DEMO.done[s.k]?'✅ ':''}${s.t}</b><p>${s.d}</p><button class="b s ${DEMO.done[s.k]?'g':''}" onclick="runStep(${i})">${DEMO.done[s.k]?'Run again':'Run'}</button>${DEMO.out[s.k]?`<div class="out">${esc(DEMO.out[s.k])}</div>`:''}</div>`).join('')}
+  </div><div>
+   <div class="kpis"><div class="kpi"><b>${k.total}</b><span>students</span></div><div class="kpi ok"><b>${k.active}</b><span>onboarded</span></div>
+    <div class="kpi ${k.needsAttention?'bad':''}"><b>${k.needsAttention}</b><span>need attention</span></div><div class="kpi"><b>${k.delivered24h}</b><span>delivered</span></div>
+    <div class="kpi"><b>${k.queued}</b><span>queued</span></div><div class="kpi"><b>${k.heldQuiet}</b><span>held (quiet hrs)</span></div>
+    <div class="kpi ok"><b>${k.duplicates}</b><span>duplicate msgs</span></div><div class="kpi"><b>${k.triggersIgnored}</b><span>dup triggers ignored</span></div></div>
+   <div class="board">${Object.entries(d.board).map(([st,list])=>`<div class="col"><h4>${LBL[st]}<span>${list.length}</span></h4>${list.map(s=>`<div class="scard ${s.exhausted||s.escalated?'bad':s.paused?'warn':''}" onclick="openStudent(${s.id})"><b>${esc(s.name)}</b><small>${st==='ACTIVE'?'':'stuck '+dur(s.stuckMs)+' · '}${s.reminders} reminders · ${s.source}</small>${s.escalated?'<span class="pill bad">escalated</span>':''}${s.paused?'<span class="pill warn">paused</span>':''}</div>`).join('')}</div>`).join('')}</div>
+   <div class="grid" style="margin-top:14px"><div class="msg"><b>📡 Live activity</b><div class="feed">${d.feed.map(e=>`<div>${e.icon} <b>${esc(e.student)}</b>: ${esc(e.text)}<br><small>${fmt(e.at)}</small></div>`).join('')||'<span class=mut>Nothing yet. Run step 2.</span>'}</div></div>
+    <div><div class="msg"><b>⏳ Upcoming sends</b>${d.upcoming.map(u=>`<div style="font-size:13px;padding:4px 0">${fmt(u.send_at)} · ${esc(u.name)} · ${u.kind}/${u.role} <span class="pill warn">held</span></div>`).join('')||'<div class="mut">none held</div>'}</div>
+    <div class="msg"><b>🔻 Funnel</b>${m.funnel.map(f=>`<div class="fbar"><span style="width:150px">${f.step}</span><i style="width:${Math.max(4,f.n/top*160)}px"></i>${f.n}</div>`).join('')}</div></div></div>
+  </div></div>`;
+};
+
+VIEWS.pipeline=async()=>{
+  const p=await api('/pipeline');
+  const rows=p.students.filter(s=>!filter||s.stage===filter);
+  return `<div class="chips">${Object.entries(p.counts).map(([k,v])=>`<div class="chip ${filter===k?'on':''}" onclick="filter=filter==='${k}'?null:'${k}';render()"><b>${v}</b>${STAGE_LABEL[k]}</div>`).join('')}</div>
+  <div class="grid" style="margin-bottom:14px">
+   <div class="msg"><b>Grant a trial</b> <span class="mut">(admin path; double-click safe)</span>
+    <div class="row"><input id="tn" placeholder="Student name"><input id="tpn" placeholder="Parent name"></div>
+    <div class="row"><input id="tp" placeholder="Parent phone 98…"><input id="te" placeholder="Parent email"><input id="ts" placeholder="Student phone (opt.)"></div>
+    <button class="b" onclick="grantTrial()">Grant trial</button></div>
+   <div class="msg"><b>Simulate Razorpay payment</b> <span class="mut">(signed webhook → /webhooks/razorpay)</span>
+    <div class="row"><input id="pn" placeholder="Student name"><input id="ppn" placeholder="Parent name"></div>
+    <div class="row"><input id="pp" placeholder="Parent phone 98…"><input id="pe" placeholder="Parent email"><input id="ps" placeholder="Student phone (opt.)"></div>
+    <label><input type="checkbox" id="pd"> also fire duplicate/retry webhooks</label> <button class="b" onclick="simPay()">Send payment webhook</button></div>
+  </div>
+  <table><tr><th>Student</th><th>Stage</th><th>In stage for</th><th>Reminders</th><th>Flags</th><th>CRO</th><th>Next send</th><th>Last message</th></tr>
+  ${rows.map(s=>`<tr class="click" onclick="openStudent(${s.id})"><td><b>${esc(s.name)}</b><div class="mut">${esc(s.parentPhone)} · ${s.source}</div></td><td>${stagePill(s.stage)}</td>
+   <td>${dur(s.stuckMs)}</td><td>${s.reminders}</td><td>${s.paused?'<span class="pill warn">paused</span> ':''}${s.escalated?'<span class="pill bad">escalated</span> ':''}${s.exhausted?'<span class="pill bad">gave up</span>':''}</td>
+   <td>${esc(s.cro||'')}</td><td>${s.nextSendAt?fmt(s.nextSendAt):'–'}</td><td class="mut">${esc(s.lastNotification||'')}</td></tr>`).join('')||'<tr><td colspan=8 class="mut">No students yet. Grant a trial or simulate a payment above.</td></tr>'}</table>`;
+};
+window.grantTrial=guard(async()=>{const r=await api('/trials','POST',{name:$('#tn').value,parentName:$('#tpn').value,parentPhone:$('#tp').value,parentEmail:$('#te').value,studentPhone:$('#ts').value});toast(r.status+(r.studentId?' (student #'+r.studentId+')':''));render()});
+window.simPay=guard(async()=>{const r=await api('/simulate/payment','POST',{name:$('#pn').value,parentName:$('#ppn').value,parentPhone:$('#pp').value,parentEmail:$('#pe').value,studentPhone:$('#ps').value,duplicate:$('#pd').checked});toast(r.results.map(x=>x.event.split('.')[1]+': '+x.status).join(' | '));render()});
+
+VIEWS.attention=async()=>{
+  const {items}=await api('/attention');
+  const lbl={failed_send:'Failed send',bounced_email:'Bounced email',invalid_contact:'Invalid number/email',retrying:'Retrying',stuck:'Stuck',escalated:'Escalated',automation_gave_up:'Automation gave up',inactive:'Inactive',paused:'Paused',system_error:'Engine error'};
+  return `<h3 style="margin-top:0">Needs attention (${items.length})</h3><table><tr><th>Severity</th><th>Type</th><th>Student</th><th>Detail</th><th>Since</th><th></th></tr>
+  ${items.map(i=>`<tr><td><span class="pill ${i.severity==='high'?'bad':i.severity==='medium'?'warn':''}">${i.severity}</span></td><td>${lbl[i.type]||i.type}</td>
+   <td>${i.studentId?`<a href="#" onclick="openStudent(${i.studentId});return false">${esc(i.student)}</a>`:''}</td><td>${esc(i.detail)}</td><td>${fmt(i.at)}</td>
+   <td>${i.notificationId&&i.canResolve?`<button class="b s g" onclick="resolveN(${i.notificationId})">Mark handled</button>`:i.logId?`<button class="b s g" onclick="ackLog(${i.logId})">Ack</button>`:''}</td></tr>`).join('')||'<tr><td colspan=6 class="mut">All clear 🎉</td></tr>'}</table>`;
+};
+window.resolveN=guard(async id=>{await api('/notifications/'+id+'/resolve','POST');render()});
+window.ackLog=guard(async id=>{await api('/system-log/'+id+'/ack','POST');render()});
+
+VIEWS.notifications=async()=>{
+  const {items}=await api('/notifications');
+  return `<h3 style="margin-top:0">Notification history</h3><table><tr><th>#</th><th>Student</th><th>To</th><th>Template</th><th>Channel (chain)</th><th>Status</th><th>Scheduled for</th><th>Sent</th><th>Delivered</th><th>Error</th></tr>
+  ${items.map(n=>`<tr class="click" onclick="openStudent(${n.student_id})"><td>${n.id}</td><td>${esc(n.student)}</td><td>${n.role}</td><td>${n.kind}</td><td>${n.channel} <span class="mut">(${n.chain.join('→')})</span></td><td>${statusPill(n.status)}</td>
+   <td>${fmt(n.send_at)}${n.send_at>n.created_at+60000&&n.status==='queued'?' <span class="pill warn">held</span>':''}</td><td>${fmt(n.sent_at)}</td><td>${fmt(n.delivered_at)}</td><td class="err">${esc(n.last_error_code||'')}</td></tr>`).join('')}</table>`;
+};
+
+VIEWS.outbox=async()=>{
+  const {items}=await api('/outbox');
+  const icon={whatsapp:'💬 WhatsApp',sms:'📱 SMS',email:'✉️ Email'};
+  return `<h3 style="margin-top:0">Outbox — everything a real gateway would have been asked to send</h3><p class="mut">Links are live: open the parent form / download link exactly as a parent would.</p>
+  ${items.map(m=>`<div class="msg"><div class="h"><b>${icon[m.channel]||m.channel}</b><span>to ${esc(m.address)}</span><span>${fmt(m.created_at)}</span><span class="pill ${m.receipt_outcome==='delivered'?'ok':'bad'}">${m.receipt_outcome}</span></div>
+   ${m.subject?`<div><b>${esc(m.subject)}</b></div>`:''}<div>${esc(m.body).replace(/(https?:\/\/[^\s)]+)/g,'<a href="$1" target="_blank">$1</a>')}</div></div>`).join('')||'<p class=mut>Nothing sent yet.</p>'}`;
+};
+
+VIEWS.config=async()=>{
+  const {config:c}=await api('/config');const {cros}=await api('/cros');
+  const f=(path,label,step=1)=>`<div class="row"><label style="width:260px">${label}</label><input type="number" step="${step}" data-p="${path}" value="${path.split('.').reduce((o,k)=>o[k],c)}" style="width:100px"></div>`;
+  return `<h3 style="margin-top:0">Automation settings <span class="mut">(live, no deploy)</span></h3><div class="grid"><div>
+   <b>Reminders & escalation</b>${f('followup.intervalHours','Reminder interval (hours)',0.25)}${f('followup.maxReminders','Max reminders before escalation')}
+   ${f('followup.postEscalationMax','Slow parent-only nudges after escalation')}${f('followup.postEscalationIntervalHours','…interval (hours)')}
+   ${f('followup.reminderEmailEveryN','Email parent every N-th reminder')}${f('followup.stuckAfterHours','Mark "stuck" after (hours)')}
+   <b>Quiet hours (IST)</b>${f('quiet.startHour','Notifications allowed from (hour)')}${f('quiet.endHour','…until (hour)')}
+   <div class="row"><label style="width:260px">Apply quiet hours to first messages</label><input type="checkbox" data-b="quiet.applyToInitial" ${c.quiet.applyToInitial?'checked':''}></div>
+   <b>Security / delivery</b>${f('tokens.ttlHours','Onboarding link expiry (hours)')}${f('retry.attemptsPerChannel','Attempts per channel before fallback')}</div>
+   <div><b>Stage 6 monitoring</b>${f('monitoring.logDeadlineHour','Study log due by (hour IST)')}${f('monitoring.parentNudgeDelayHours','Parent nudge after (hours)')}${f('monitoring.sessionGraceMinutes','Missed-session grace (min)')}
+   ${f('monitoring.upcomingReminderMinutes','Upcoming-session reminder (min before)')}${f('monitoring.inactivityDays','Inactivity escalation after (days)')}
+   <div class="row"><label style="width:260px">Monitoring enabled</label><input type="checkbox" data-b="monitoring.enabled" ${c.monitoring.enabled?'checked':''}></div>
+   <b>Who gets reminded per stage & channel fallback order</b><textarea id="adv" rows="14">${esc(JSON.stringify({stageFollowups:c.stageFollowups,channels:c.channels,app:c.app},null,2))}</textarea></div>
+   <div><b>Mock gateway controls (demo)</b><p class="mut">Simulate a provider outage to watch retry → fallback → needs-attention.</p>
+   ${['whatsapp','sms','email'].map(ch=>`<label style="display:block"><input type="checkbox" class="out" value="${ch}" ${c.mock.outages.includes(ch)?'checked':''} onchange="saveOutages()"> ${ch} gateway down</label>`).join('')}
+   <div class="row"><label>Random transient failure rate</label><input type="number" step="0.05" min="0" max="1" id="tfr" value="${c.mock.transientFailureRate}" style="width:80px" onchange="saveOutages()"></div>
+   <p class="mut">Magic numbers: <code>…0000</code> invalid · <code>…1111</code> not on WhatsApp · <code>…2222</code> async delivery failure · email <code>@bounce.test</code> bounces.</p></div></div>
+   <button class="b" onclick="saveConfig()">Save settings</button> <span id="cfgmsg"></span>
+   <h3>CRO team & escalation contact</h3><p class="mut">New students are assigned to the least-loaded CRO. The one marked <b>lead</b> receives escalations.</p>
+   ${cros.map(c=>`<div class="row"><input id="cn${c.id}" value="${esc(c.name)}"><input id="cp${c.id}" value="${esc(c.phone||'')}"><input id="ce${c.id}" value="${esc(c.email||'')}"><label><input type="radio" name="lead" id="cl${c.id}" ${c.is_lead?'checked':''}> lead</label><button class="b s g" onclick="saveCro(${c.id})">Save</button></div>`).join('')}`;
+};
+window.saveCro=guard(async id=>{await api('/cros/'+id,'PUT',{name:$('#cn'+id).value,phone:$('#cp'+id).value,email:$('#ce'+id).value,isLead:$('#cl'+id).checked});toast('CRO saved')});
+window.saveOutages=guard(async()=>{await api('/mock','POST',{outages:[...document.querySelectorAll('.out:checked')].map(x=>x.value),transientFailureRate:+$('#tfr').value});toast('Gateway simulation updated')});
+window.saveConfig=guard(async()=>{
+  const {config:c}=await api('/config');
+  document.querySelectorAll('[data-p]').forEach(i=>{const k=i.dataset.p.split('.');let o=c;k.slice(0,-1).forEach(x=>o=o[x]);o[k.at(-1)]=+i.value});
+  document.querySelectorAll('[data-b]').forEach(i=>{const k=i.dataset.b.split('.');let o=c;k.slice(0,-1).forEach(x=>o=o[x]);o[k.at(-1)]=i.checked});
+  Object.assign(c,JSON.parse($('#adv').value));
+  await api('/config','PUT',c);toast('Saved. Applies to the next tick.');
+});
+
+VIEWS.templates=async()=>{
+  const {templates:t}=await api('/templates');
+  return `<h3 style="margin-top:0">Message templates</h3><p class="mut">Variables: {{student}} {{parent}} {{link}} {{apk}} {{cro}} {{n}} {{stage}} {{stuck}} {{ttl}} {{title}} {{time}} {{context}}. Applies to messages queued from now on.</p>
+  ${Object.entries(t).map(([k,v])=>`<div class="msg"><b>${k}</b><div class="row"><input data-t="${k}" data-f="subject" value="${esc(v.subject)}" style="width:100%" placeholder="email subject"></div><textarea rows="3" data-t="${k}" data-f="body">${esc(v.body)}</textarea></div>`).join('')}
+  <button class="b" onclick="saveTemplates()">Save templates</button>`;
+};
+window.saveTemplates=guard(async()=>{const t={};document.querySelectorAll('[data-t]').forEach(i=>{(t[i.dataset.t]??={})[i.dataset.f]=i.value});await api('/templates','PUT',t);toast('Templates saved')});
+
+VIEWS.tree=async()=>{
+  const {tree}=await api('/tree');
+  return `<h3 style="margin-top:0">Onboarding question tree <span class="mut">(v${tree.version}, editable without a deploy)</span></h3>
+  <p class="mut">Rules: <code>show_if</code> (all/any/not, eq/in/includes) · options can <code>sets</code> / <code>blocks</code> tags · anything tagged with a blocked tag is <b>never</b> shown. Save runs static analysis over every answer path.</p>
+  <textarea id="tree" rows="22">${esc(JSON.stringify(tree,null,2))}</textarea>
+  <div class="row"><button class="b g" onclick="validateTree()">Validate & analyse</button><button class="b" onclick="saveTree()">Save new version</button></div><div id="treeout"></div>
+  <hr><b>Preview</b> <span class="mut">answers so far (JSON) → what the student would see next</span>
+  <textarea id="pa" rows="3">{"grade":"10","exam_prep":"no"}</textarea><button class="b g" onclick="previewTree()">Preview</button><pre id="pv" class="mut"></pre>`;
+};
+const showVal=v=>$('#treeout').innerHTML=`<p class="${v.ok?'':'err'}">${v.ok?'✅ valid':'❌ '+v.errors.map(esc).join('<br>')}</p>${(v.warnings||[]).map(w=>`<p style="color:var(--warn)">⚠ ${esc(w)}</p>`).join('')}${v.stats?.pathsExplored?`<p class="mut">Explored ${v.stats.pathsExplored} complete answer paths, longest ${v.stats.longestPath} questions; contradictions found: 0.</p>`:''}`;
+window.validateTree=guard(async()=>{showVal(await api('/tree/validate','POST',JSON.parse($('#tree').value)))});
+window.saveTree=guard(async()=>{try{const r=await api('/tree','PUT',JSON.parse($('#tree').value));showVal(r.validation);toast('Saved')}catch(e){toast(e.message,true);showVal(await api('/tree/validate','POST',JSON.parse($('#tree').value)))}});
+window.previewTree=guard(async()=>{const r=await api('/tree/preview','POST',{tree:JSON.parse($('#tree').value),answers:JSON.parse($('#pa').value)});$('#pv').textContent=JSON.stringify({next:r.next?.text||null,done:r.done,blockedTags:r.blocked,contentShown:r.content.map(c=>c.title)},null,2)});
+
+VIEWS.metrics=async()=>{
+  const m=await api('/metrics');const top=m.funnel[0].n||1;
+  return `<h3 style="margin-top:0">Funnel</h3>${m.funnel.map(f=>`<div class="row"><div style="width:230px">${f.step}</div><div class="bar" style="width:${Math.max(3,f.n/top*420)}px">${f.n}</div><span class="mut">${top?Math.round(f.n/top*100):0}%</span></div>`).join('')}
+  <div class="grid" style="margin-top:14px"><div class="msg"><b>Median times (virtual minutes)</b><pre>${JSON.stringify(m.medianMinutes,null,2)}</pre></div>
+  <div class="msg"><b>Delivery by channel</b><pre>${JSON.stringify(m.deliveryByChannel,null,2)}</pre>fallbacks used: ${m.fallbacksUsed} · dead letters: ${m.deadLetters}</div>
+  <div class="msg"><b>Health</b><pre>escalated: ${m.escalated}\nautomation gave up: ${m.gaveUp}\nmedian reminders before form: ${m.medianRemindersBeforeForm??'–'}\nactive students: ${m.activeStudents}</pre></div></div>`;
+};
+
+window.openStudent=guard(async id=>{
+  const d=await api('/students/'+id);const s=d.student;
+  const act=(l,fn,c='g')=>`<button class="b s ${c}" onclick="${fn}">${l}</button>`;
+  $('#dlgbody').innerHTML=`<div class="row"><h2 style="margin:0">${esc(s.name)}</h2>${stagePill(s.stage)}<span class="mut">in stage ${dur(Date.now()-s.stageSince)} (virtual: ${fmt(s.stageSince)})</span>
+   <span style="flex:1"></span><button class="b s g" onclick="$('#dlg').close()">Close</button></div>
+   <div class="stepper">${[['Triggered',s.created_at],['Form done',s.form_completed_at],['App opened',s.app_installed_at],['First login',s.first_login_at],['Onboarded',s.onboarding_completed_at]].map(([l,t])=>`<div class="${t?'on':''}">${l}<br>${t?fmt(t):''}</div>`).join('')}</div>
+   <div class="row">${s.paused?act('▶ Resume automation',`act(${id},'resume')`,''):act('⏸ Pause automation',`act(${id},'pause')`)}
+    ${act('↻ Resend current step',`resend(${id})`)} ${act('✎ Edit contact',`editContact(${id},'${esc(s.parent_phone)}','${esc(s.parent_email||'')}','${esc(s.student_phone||'')}')`)}
+    ${s.stage==='ACTIVE'?act('+ Mentor session (in 30 min)',`addSess(${id})`)+' '+act('Simulate: log study',`simLog(${id})`):''}</div>
+   <div class="grid"><div class="msg"><b>Facts</b><pre style="margin:6px 0;white-space:pre-wrap">trigger: ${s.trigger_source}   CRO: ${esc(s.cro_name)}
+parent: ${esc(s.parent_name||'')} ${esc(s.parent_phone)} ${esc(s.parent_email||'')}
+student phone: ${esc(s.student_phone||'–')}
+created: ${fmt(s.created_at)}
+form completed: ${fmt(s.form_completed_at)}
+app installed: ${fmt(s.app_installed_at)}  (link clicked: ${fmt(s.apk_clicked_at)})
+first login: ${fmt(s.first_login_at)}
+onboarded: ${fmt(s.onboarding_completed_at)}
+reminders sent: ${s.fu_count}  next follow-up: ${fmt(s.fu_next_at)}
+escalated: ${fmt(s.escalated_at)}  automation exhausted: ${fmt(s.fu_exhausted_at)}</pre></div>
+   <div class="msg"><b>Answers</b><pre style="white-space:pre-wrap">${d.answers.map(a=>a.id+': '+JSON.stringify(a.value)).join('\n')||'–'}</pre><b>Sessions</b><pre>${d.sessions.map(x=>`${x.title} ${fmt(x.scheduled_at)} ${x.status}`).join('\n')||'–'}</pre></div></div>
+   <h3>Notification history</h3><table><tr><th>#</th><th>To</th><th>Template</th><th>Status</th><th>Scheduled</th><th>Attempts</th></tr>
+   ${d.notifications.map(n=>`<tr><td>${n.id}</td><td>${n.role}</td><td>${n.kind}<div class="mut" style="max-width:340px">${esc(n.body)}</div></td><td>${statusPill(n.status)}${n.cancel_reason?'<div class=mut>'+n.cancel_reason+'</div>':''}</td><td>${fmt(n.send_at)}</td>
+    <td>${n.attempts.map(a=>`<div><span class="pill ${a.outcome==='accepted'?'ok':a.outcome.includes('transient')?'warn':'bad'}">${a.channel} #${a.attempt_no} ${a.outcome}</span> <span class="mut">${esc(a.code||'')}</span></div>`).join('')||'<span class=mut>not attempted yet</span>'}</td></tr>`).join('')}</table>
+   <h3>Audit trail</h3><table>${d.events.map(e=>`<tr><td style="white-space:nowrap">${fmt(e.at)}</td><td>${e.type}</td><td class="mut">${esc(JSON.stringify(e.detail||''))}</td></tr>`).join('')}</table>`;
+  $('#dlg').showModal();
+});
+window.act=guard(async(id,a)=>{await api(`/students/${id}/${a}`,'POST');openStudent(id);render(true)});
+window.resend=guard(async id=>{const force=confirm('Send immediately even during quiet hours (8 PM–8 AM IST)?\n\nOK = send now, Cancel = respect quiet hours');const r=await api(`/students/${id}/resend`,'POST',{force});toast(r.queued+' message(s) queued');openStudent(id)});
+window.editContact=guard(async(id,pp,pe,sp)=>{const parentPhone=prompt('Parent phone',pp);if(parentPhone===null)return;const parentEmail=prompt('Parent email',pe);const studentPhone=prompt('Student phone (blank = none)',sp);await api(`/students/${id}/contact`,'POST',{parentPhone,parentEmail,studentPhone:studentPhone||null});toast('Contact updated. Use "Resend current step".');openStudent(id)});
+window.addSess=guard(async id=>{await api('/sessions','POST',{studentId:id,title:'Mentor 1:1',inMinutes:30});toast('Session added in 30 min');openStudent(id)});
+window.simLog=guard(async id=>toast('Use the student app simulator (/app) to submit a log as the student'));
+render();
+</script></body></html>

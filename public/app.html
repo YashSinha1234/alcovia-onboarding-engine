@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alcovia · Student app (simulator)</title>
+<style>
+body{margin:0;background:#0f172a;font-family:system-ui,sans-serif;display:flex;justify-content:center;padding:20px;color:#111}
+.phone{width:380px;min-height:640px;background:#fff;border-radius:28px;padding:22px;box-shadow:0 20px 60px #0008;position:relative}
+.top{font-size:12px;color:#6b7280;text-align:center;margin:-6px 0 12px}h2{margin:6px 0 4px}p.m{color:#6b7280;font-size:13px}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-size:15px;margin-top:8px;cursor:pointer}button.g{background:#e5e7eb;color:#111}button.s{width:auto;padding:5px 10px;font-size:12px}
+input[type=text],input[type=tel]{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;box-sizing:border-box;margin-top:6px}
+.opt{display:block;border:1px solid #cbd5e1;border-radius:10px;padding:11px;margin-top:8px;cursor:pointer}.opt.on{border-color:#4f46e5;background:#eef2ff}
+.card{background:#f1f5f9;border-radius:12px;padding:12px;margin-top:10px}.card b{display:block}.err{color:#b91c1c;font-size:13px}.ans{font-size:12px;color:#475569;display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:4px 0}
+.note{position:absolute;bottom:10px;left:22px;right:22px;font-size:11px;color:#94a3b8;text-align:center}
+</style></head><body><div class="phone"><div class="top">Alcovia · student app <i>(simulates the APK talking to the same backend APIs)</i></div><div id="v"></div>
+<div class="note">Demo OTP is <b>123456</b>. Use the student's number (or the parent's, if no student number was given).</div></div>
+<script>
+const $=s=>document.querySelector(s);let T=sessionStorage.getItem('t');let st=null,sel=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(p,m='GET',b){const r=await fetch('/api/app'+p,{method:m,headers:{'content-type':'application/json',authorization:'Bearer '+(T||'')},body:b?JSON.stringify(b):undefined});return r.json()}
+function login(){$('#v').innerHTML=`<h2>Welcome 👋</h2><p class=m>Log in with your phone number</p><input id=ph type=tel placeholder="Phone number"><button onclick=otp()>Get OTP</button><p id=e class=err></p>`}
+async function otp(){const r=await call('/otp','POST',{phone:$('#ph').value});if(!r.ok)return $('#e').textContent='We could not find this number. Ask your parent to complete the onboarding form first.';
+ $('#v').innerHTML=`<h2>Enter OTP</h2><p class=m>Sent to ${esc($('#ph').value)} (demo: 123456)</p><input id=ot type=tel value="" placeholder="6-digit code"><button onclick="doLogin('${esc($('#ph').value)}')">Log in</button><p id=e class=err></p>`}
+async function doLogin(ph){const r=await call('/login','POST',{phone:ph,otp:$('#ot').value});if(!r.ok)return $('#e').textContent='Wrong code';T=r.token;sessionStorage.setItem('t',T);home()}
+async function home(){const r=await call('/onboarding');if(!r.ok){T=null;return login()}st=r;if(r.stage==='ACTIVE')return dash();questions()}
+function cards(c){return c.map(x=>`<div class=card><b>${esc(x.title)}</b>${esc(x.body)}</div>`).join('')}
+function questions(){const q=st.question;sel=[];
+ if(!q){return home()}
+ let h=`<p class=m>Question ${st.answered+1}</p><h2>${esc(q.text)}</h2>`;
+ if(q.type==='text')h+=`<input type=text id=tx maxlength=500><button onclick="send('${q.id}',document.getElementById('tx').value)">Next</button>`;
+ else h+=q.options.map(o=>`<label class=opt id="o_${esc(o.value)}" onclick="pick('${q.type}','${q.id}','${esc(o.value)}')">${esc(o.label)}</label>`).join('')+(q.type==='multi'?`<button onclick="send('${q.id}',sel)">Next</button>`:'');
+ const answered=Object.entries(st.answers);
+ h+=`<div class=card style="margin-top:16px"><b>Your answers</b>${answered.map(([k,v])=>`<div class=ans><span>${esc(k)}: ${esc(JSON.stringify(v))}</span><a href=# onclick="edit('${k}');return false">change</a></div>`).join('')||'<span class=m>none yet</span>'}</div>${cards(st.content)}<p id=e class=err></p>`;
+ $('#v').innerHTML=h}
+function pick(type,id,v){if(type==='single')return send(id,v);const i=sel.indexOf(v);i>=0?sel.splice(i,1):sel.push(v);document.getElementById('o_'+v).classList.toggle('on')}
+async function send(id,v){const r=await call('/onboarding/answer','POST',{questionId:id,value:v});if(!r.ok&&r.error)return $('#e').textContent=r.error==='invalid_answer'?'Please answer to continue':r.error;
+ st={...r.state,stage:r.state.done?'ACTIVE':'ONBOARDING_QUESTIONS'};r.state.done?home():questions()}
+async function edit(id){const r=await call('/question/'+id);if(r.ok)showEdit(r.question)}
+function showEdit(q){const id=q.id;sel=[];
+ $('#v').innerHTML=`<p class=m>Changing answer</p><h2>${esc(q.text)}</h2>`+(q.type==='text'?`<input type=text id=tx><button onclick="send('${id}',document.getElementById('tx').value)">Save</button>`:q.options.map(o=>`<label class=opt id="o_${esc(o.value)}" onclick="pick('${q.type}','${id}','${esc(o.value)}')">${esc(o.label)}</label>`).join('')+(q.type==='multi'?`<button onclick="send('${id}',sel)">Save</button>`:''))+`<button class=g onclick=home()>Cancel</button><p id=e class=err></p>`}
+async function dash(){const s=await call('/sessions');const logged=sessionStorage.getItem('logged');
+ $('#v').innerHTML=`<h2>You're all set 🎉</h2><p class=m>Personalised for you</p>${cards(st.content)}
+ <button onclick="logToday()">📚 Submit today's study log</button><div id=lm class=m>${logged?'Logged!':''}</div>
+ <div class=card><b>Sessions</b>${s.sessions.map(x=>`<div class=ans><span>${esc(x.title)} · ${new Date(x.scheduled_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',day:'2-digit',month:'short'})} · ${x.status}</span>${x.status==='scheduled'?`<a href=# onclick="join(${x.id});return false">join</a>`:''}</div>`).join('')||'<span class=m>none scheduled</span>'}</div>
+ <button class="g" onclick="sessionStorage.clear();T=null;login()">Log out</button>`}
+async function logToday(){await call('/log','POST');$('#lm').textContent='Logged ✔';}
+async function join(id){await call('/sessions/'+id+'/join','POST');dash()}
+T?home():login();
+</script></body></html>
