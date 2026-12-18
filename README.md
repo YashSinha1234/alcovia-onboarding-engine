@@ -12,6 +12,5 @@
 |---|---|
 | Full run guide + screenshots | [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md) |
 | Design doc (architecture, ER, flows, logic) | [docs/DESIGN_DOC.md](docs/DESIGN_DOC.md) · [PDF](docs/DESIGN_DOC.pdf) |
-| Demo video, Part 1 (demo) | **PASTE LINK HERE** |
-| Demo video, Part 2 (reasoning) | **PASTE LINK HERE** |
-| Hosted demo (optional) | **PASTE LINK HERE** (`/admin`) |
+| Demo video, Part 1 & 2 | **https://drive.google.com/file/d/18-Jr70H9TGUMwaWFsreyWQeeaRhfMjPl/view?usp=sharing** |
+| Hosted demo (optional) | **https://alcovia-onboarding-engine.onrender.com/** (`/admin`) |
